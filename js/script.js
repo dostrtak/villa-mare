@@ -1,3 +1,13 @@
+// Uklanjanje hash fragmenta iz URL-a pri učitavanju stranice
+
+if (window.location.hash) {
+    history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search
+    );
+}
+
 const contactForm = document.querySelector("#contact-form");
 const formFeedback = document.querySelector("#form-feedback");
 
