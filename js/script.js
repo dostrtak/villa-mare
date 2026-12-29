@@ -27,10 +27,7 @@ if (contactForm && formFeedback) {
     });
 }
 
-
-// ======================================
-// 2. HAMBURGER NAVIGATION
-// ======================================
+// 2. Hamburger navigation
 
 const menuToggle = document.querySelector("#menu-toggle");
 const navLinks = document.querySelector("#nav-links");
@@ -72,10 +69,41 @@ if (menuToggle && navLinks) {
     });
 }
 
+// Smooth scrolling and url hash removal
 
-// ======================================
-// 3. LIGHTBOX GALLERY
-// ======================================
+document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+
+    link.addEventListener("click", function (event) {
+
+        event.preventDefault();
+
+        const targetId = link.getAttribute("href");
+
+        if (targetId === "#") {
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
+            return;
+        }
+
+        // Pronađi odredišnu sekciju
+        const targetSection = document.querySelector(targetId);
+
+        if (targetSection) {
+            targetSection.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }
+
+    });
+
+});
+
+
+// 3. Lightbox galerija
 
 // Dohvaćanje elemenata iz HTML-a
 
