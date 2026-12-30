@@ -1,4 +1,4 @@
-// Uklanjanje hash fragmenta iz URL-a pri učitavanju stranice
+// 1. Uklanjanje hash fragmenta iz URL-a pri učitavanju stranice
 
 if (window.location.hash) {
     history.replaceState(
@@ -8,25 +8,134 @@ if (window.location.hash) {
     );
 }
 
+
+// 2. Kontakt forma i validacija rezervacije
+
 const contactForm = document.querySelector("#contact-form");
 const formFeedback = document.querySelector("#form-feedback");
 
 if (contactForm && formFeedback) {
+
+    const checkinInput = document.querySelector("#checkin");
+    const checkoutInput = document.querySelector("#checkout");
+    const adultsInput = document.querySelector("#adults");
+    const childrenInput = document.querySelector("#children");
+
+    // Dohvaćanje današnjeg datuma u lokalnom vremenu
+
+    function getTodayDate() {
+        const today = new Date();
+
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, "0");
+        const day = String(today.getDate()).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+    }
+
+    // Postavljanje minimalnog datuma dolaska
+
+    if (checkinInput && checkoutInput) {
+
+        checkinInput.min = getTodayDate();
+
+        // Datum odlaska ne može biti prije datuma dolaska
+
+        checkinInput.addEventListener("change", function () {
+
+            checkoutInput.min = checkinInput.value || getTodayDate();
+
+            if (
+                checkoutInput.value &&
+                checkoutInput.value <= checkinInput.value
+            ) {
+                checkoutInput.value = "";
+            }
+
+        });
+
+    }
+
+    // Slanje forme
+
     contactForm.addEventListener("submit", function (event) {
+
         event.preventDefault();
 
         const name = document.querySelector("#name").value.trim();
         const email = document.querySelector("#email").value.trim();
         const message = document.querySelector("#message").value.trim();
 
+        const checkin = checkinInput.value;
+        const checkout = checkoutInput.value;
+
+        const adults = Number(adultsInput.value);
+        const children = Number(childrenInput.value);
+
         formFeedback.className = "form-feedback";
         formFeedback.textContent = "";
 
+        // Provjera osnovnih podataka
+
         if (!name || !email || !message) {
-            formFeedback.textContent = "Molimo ispunite sva polja.";
+            formFeedback.textContent = "Molimo ispunite sva obavezna polja.";
             formFeedback.classList.add("error");
             return;
         }
+
+        // Provjera datuma dolaska
+
+        if (!checkin || !checkout) {
+            formFeedback.textContent = "Molimo odaberite datume dolaska i odlaska.";
+            formFeedback.classList.add("error");
+            return;
+        }
+
+        if (checkin < getTodayDate()) {
+            formFeedback.textContent = "Datum dolaska ne može biti u prošlosti.";
+            formFeedback.classList.add("error");
+            return;
+        }
+
+        // Provjera datuma odlaska
+
+        if (checkout <= checkin) {
+            formFeedback.textContent =
+                "Datum odlaska mora biti nakon datuma dolaska.";
+
+            formFeedback.classList.add("error");
+            return;
+        }
+
+        // Provjera broja odraslih osoba
+
+        if (
+            !Number.isInteger(adults) ||
+            adults < 1 ||
+            adults > 20
+        ) {
+            formFeedback.textContent =
+                "Broj odraslih osoba mora biti između 1 i 20.";
+
+            formFeedback.classList.add("error");
+            return;
+        }
+
+        // Provjera broja djece
+
+        if (
+            !Number.isInteger(children) ||
+            children < 0 ||
+            children > 20
+        ) {
+            formFeedback.textContent =
+                "Broj djece mora biti između 0 i 20.";
+
+            formFeedback.classList.add("error");
+            return;
+        }
+
+        // Uspješna validacija
 
         formFeedback.textContent =
             `Hvala, ${name}! Vaš upit uspješno je poslan!`;
@@ -34,10 +143,20 @@ if (contactForm && formFeedback) {
         formFeedback.classList.add("success");
 
         contactForm.reset();
+
+        // Ponovno postavljanje minimalnih datuma
+
+        if (checkinInput && checkoutInput) {
+            checkinInput.min = getTodayDate();
+            checkoutInput.min = getTodayDate();
+        }
+
     });
+
 }
 
-// 2. Hamburger navigation
+
+// 3. Hamburger navigacija
 
 const menuToggle = document.querySelector("#menu-toggle");
 const navLinks = document.querySelector("#nav-links");
@@ -45,14 +164,20 @@ const navLinks = document.querySelector("#nav-links");
 if (menuToggle && navLinks) {
 
     menuToggle.addEventListener("click", function () {
+
         const isOpen = navLinks.classList.toggle("is-open");
 
         if (isOpen) {
+
             requestAnimationFrame(function () {
-                navLinks.style.maxHeight = navLinks.scrollHeight + 70 + "px";
+                navLinks.style.maxHeight =
+                    navLinks.scrollHeight + 70 + "px";
             });
+
         } else {
+
             navLinks.style.maxHeight = "0";
+
         }
 
         menuToggle.setAttribute("aria-expanded", isOpen);
@@ -61,10 +186,13 @@ if (menuToggle && navLinks) {
             "aria-label",
             isOpen ? "Zatvori navigaciju" : "Otvori navigaciju"
         );
+
     });
 
     navLinks.querySelectorAll("a").forEach(function (link) {
+
         link.addEventListener("click", function () {
+
             navLinks.classList.remove("is-open");
 
             navLinks.style.maxHeight = "0";
@@ -73,13 +201,17 @@ if (menuToggle && navLinks) {
 
             menuToggle.setAttribute(
                 "aria-label",
-                "Open navigation menu"
+                "Otvori navigaciju"
             );
+
         });
+
     });
+
 }
 
-// Smooth scrolling and url hash removal
+
+// 4. Smooth scrolling i uklanjanje hash fragmenta
 
 document.querySelectorAll('a[href^="#"]').forEach(function (link) {
 
@@ -90,22 +222,25 @@ document.querySelectorAll('a[href^="#"]').forEach(function (link) {
         const targetId = link.getAttribute("href");
 
         if (targetId === "#") {
+
             window.scrollTo({
                 top: 0,
                 behavior: "smooth"
             });
 
             return;
+
         }
 
-        // Pronađi odredišnu sekciju
         const targetSection = document.querySelector(targetId);
 
         if (targetSection) {
+
             targetSection.scrollIntoView({
                 behavior: "smooth",
                 block: "start"
             });
+
         }
 
     });
@@ -113,19 +248,9 @@ document.querySelectorAll('a[href^="#"]').forEach(function (link) {
 });
 
 
-// 3. Lightbox galerija
-
-// Dohvaćanje elemenata iz HTML-a
+// 5. Lightbox galerija
 
 const galleryImages = document.querySelectorAll(".gallery-item img");
-
-console.log("Broj slika:", galleryImages.length);
-console.log("Lightbox:", document.querySelector("#lightbox"));
-console.log("Lightbox image:", document.querySelector("#lightbox-image"));
-console.log("Close:", document.querySelector("#lightbox-close"));
-console.log("Previous:", document.querySelector("#lightbox-prev"));
-console.log("Next:", document.querySelector("#lightbox-next"));
-console.log("Counter:", document.querySelector("#lightbox-counter"));
 
 const lightbox = document.querySelector("#lightbox");
 const lightboxImage = document.querySelector("#lightbox-image");
@@ -134,9 +259,6 @@ const lightboxClose = document.querySelector("#lightbox-close");
 const lightboxPrev = document.querySelector("#lightbox-prev");
 const lightboxNext = document.querySelector("#lightbox-next");
 const lightboxCounter = document.querySelector("#lightbox-counter");
-
-
-// Trenutni indeks fotografije
 
 let currentImageIndex = 0;
 
@@ -153,10 +275,11 @@ function showImage(index) {
 
     lightboxCounter.textContent =
         `${currentImageIndex + 1} / ${galleryImages.length}`;
+
 }
 
 
-// Otvaranje galerije klikom na fotografiju
+// Provjera elemenata galerije
 
 if (
     lightbox &&
@@ -167,6 +290,8 @@ if (
     lightboxCounter &&
     galleryImages.length > 0
 ) {
+
+    // Otvaranje galerije klikom na fotografiju
 
     galleryImages.forEach(function (image, index) {
 
@@ -196,6 +321,7 @@ if (
         }
 
         showImage(currentImageIndex);
+
     }
 
 
@@ -210,17 +336,22 @@ if (
         }
 
         showImage(currentImageIndex);
+
     }
 
 
     // Zatvaranje galerije
 
     function closeLightbox() {
+
         lightboxClose.blur();
 
         lightbox.classList.remove("active");
+
         lightbox.setAttribute("aria-hidden", "true");
+
         document.body.style.overflow = "";
+
     }
 
 
@@ -266,6 +397,77 @@ if (
         if (event.key === "ArrowLeft") {
             showPreviousImage();
         }
+
+    });
+
+}
+
+
+// 6. Scroll reveal animacije
+
+const revealElements = document.querySelectorAll(".reveal");
+
+const revealObserver = new IntersectionObserver((entries, observer) => {
+
+    entries.forEach((entry) => {
+
+        if (entry.isIntersecting) {
+
+            entry.target.classList.add("is-visible");
+
+            observer.unobserve(entry.target);
+
+        }
+
+    });
+
+}, {
+    threshold: 0.15
+});
+
+
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+
+    document.documentElement.classList.add("reveal-enabled");
+
+    revealElements.forEach((element) => {
+        revealObserver.observe(element);
+    });
+
+} else {
+
+    revealElements.forEach((element) => {
+        element.classList.add("is-visible");
+    });
+
+}
+
+// 7. Gumb povratak na vrh
+
+const backToTopButton = document.querySelector("#back-to-top");
+
+if (backToTopButton) {
+
+    // Prikaz gumba nakon scrollanja
+
+    window.addEventListener("scroll", function () {
+
+        if (window.scrollY > 400) {
+            backToTopButton.classList.add("visible");
+        } else {
+            backToTopButton.classList.remove("visible");
+        }
+
+    });
+
+    // Povratak na vrh stranice
+
+    backToTopButton.addEventListener("click", function () {
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
 
     });
 
