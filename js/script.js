@@ -8,7 +8,6 @@ if (window.location.hash) {
     );
 }
 
-
 // 2. Kontakt forma i validacija rezervacije
 
 const contactForm = document.querySelector("#contact-form");
@@ -460,7 +459,7 @@ if (backToTopButton) {
 
     });
 
-    // Povratak na vrh stranice
+    // Povratak na vrh stranice smooth scroll
 
     backToTopButton.addEventListener("click", function () {
 
@@ -472,3 +471,4 @@ if (backToTopButton) {
     });
 
 }
+
